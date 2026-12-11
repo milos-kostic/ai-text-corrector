@@ -1,7 +1,8 @@
 # Text Corrector API
 
 A small REST API in Python/Flask that fixes common English spelling and grammar mistakes.
-The correction logic is **rule-based** (custom regular expressions and word lists), with no external AI service.
+Today the correction logic is **rule-based** (custom regular expressions and word lists), with no external AI service.
+The project is **AI-ready**: every corrector implements the same `BaseCorrector` interface, so an AI/LLM-based corrector can be plugged in next to the rule-based ones without changing the API.
 
 ## Endpoints
 
@@ -65,6 +66,13 @@ backend/
 ├── run_all_tests.py            # runs all tests and collects reports
 └── requirements.txt
 ```
+
+## AI-ready design
+
+All correctors extend `BaseCorrector` (`app/correctors/base_corrector.py`), which defines two methods: `setup_dictionaries()` and `core_correction_logic(text)`.
+Shared pre- and post-processing (protecting URLs, e-mails, hashtags and @mentions from changes, whitespace and quote normalization, punctuation spacing, sentence capitalization, and skipping input with suspicious patterns) lives in the base layer.
+A new corrector, for example one that calls an LLM, only has to implement `core_correction_logic()`; it gets the same input protection, endpoints and tests.
+The rule-based correctors stay useful as a fast, free and predictable baseline or fallback.
 
 ## Status
 
